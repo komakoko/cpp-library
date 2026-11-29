@@ -41,6 +41,40 @@ inline constexpr long long comb_ll(long long n, long long k) {
 	return static_cast<long long>(result);
 }
 
+namespace detail {
+/** long long に収まる 0! から 20! までの表。 */
+inline constexpr auto factorial_ll_table = [] {
+	std::array<long long, 21> values{};
+	values[0] = 1;
+	for(int i = 1; i <= 20; ++i) values[i] = values[i - 1] * i;
+	return values;
+}();
+} // namespace detail
+
+/**
+階乗 n! を法で割らずに計算する。
+
+引数:
+`n`: 元の個数。
+
+返り値:
+`long long` 型の n!。0! は1。n < 0 の場合は0。
+結果が `long long` の上限を超える n >= 21 の場合は `LLONG_MAX` を返す。
+
+計算量:
+O(1)。表はコンパイル時に作成する。
+
+使用例:
+```cpp
+auto x = koma::fact_ll(5); // 120
+```
+*/
+inline constexpr long long fact_ll(long long n) {
+	if(n < 0) return 0;
+	if(n >= 21) return LLONG_MAX;
+	return detail::factorial_ll_table[n];
+}
+
 /**
 階乗と逆階乗を必要な範囲まで自動で拡張し、組合せ nCk と順列 nPk を求める。
 `Mint` は `mod()` と `inv()` を持つ modint 型。法は素数、n は法未満で使用する。
