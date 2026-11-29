@@ -109,7 +109,7 @@ template <class R>
 			 std::strict_weak_order<std::less<>, std::ranges::range_reference_t<const R>,
 									std::ranges::range_reference_t<const R>>
 std::vector<long long> lds_indices(const R &a, bool strict = true) {
-	return lds(a, strict).restore_indices();
+	return detail::monotone_subsequence_indices(a, strict, true);
 }
 
 } // namespace koma
