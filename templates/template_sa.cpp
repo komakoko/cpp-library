@@ -11,124 +11,71 @@ using namespace std; // using namespace atcoder; using mint = modint998244353;
 using namespace koma;
 // clang-format on
 
-// 入力は都市数 N（1 以上）と N 行の座標 x y。
-// 出力は巡回距離と、都市 1 から始まり都市 1 に戻る訪問順（1 始まり）。
 namespace koma {
-vector<pair<double, double>> points;
-
-double distance_between(int a, int b) {
-	const auto [ax, ay] = points[a];
-	const auto [bx, by] = points[b];
-	return hypot(ax - bx, ay - by);
-}
-
-// 2-opt では訪問順の区間 [left, right] を反転する。
+// 1回の変更を表す。変更箇所、変更後の値、元に戻すための情報などを持たせる。
 struct Move {
-	int left, right;
-	double previous_length;
 };
 
 struct State {
-	vector<int> tour;
-	double length = 0;
+	// 現在の解を表すデータをここに追加する。
+	double current_score = 0;
 
+	// 現在の解のスコアを返す。キャッシュする場合は apply と undo で更新する。
 	double score() const {
-		return length;
+		return current_score;
 	}
 
+	// 現在の解を変えずに、試す変更を1つ選ぶ。候補がなければ nullopt を返す。
 	optional<Move> propose_move() const {
-		const int n = static_cast<int>(tour.size());
-		if(n < 4) return nullopt;
-
-		// 始点を固定し、残りの位置から異なる2点を選ぶ。
-		int left = fastrand(1, n);
-		int right = fastrand(1, n - 1);
-		if(right >= left) ++right;
-		if(left > right) swap(left, right);
-		// 始点以外をすべて反転すると同じ巡回路を逆向きにたどるだけ。
-		if(left == 1 && right == n - 1) return nullopt;
-		return Move{left, right, length};
+		return nullopt;
 	}
 
-	bool apply(const Move& move) {
-		const int left = move.left, right = move.right;
-		const int a = tour[left - 1], b = tour[left];
-		const int c = tour[right], d = tour[(right + 1) % tour.size()];
-
-		// ユークリッド距離は対称なので、区間内の辺は反転しても長さが同じ。
-		// 境界の2辺だけを (a,b), (c,d) から (a,c), (b,d) に付け替える。
-		length += distance_between(a, c) + distance_between(b, d)
-		        - distance_between(a, b) - distance_between(c, d);
-		reverse(tour.begin() + left, tour.begin() + right + 1);
-		return true;
+	// 変更を適用し、解とスコアを更新して true を返す。
+	// 制約違反などで適用できない場合は、状態を変えずに false を返す。
+	bool apply(const Move &move) {
+		(void)move;
+		return false;
 	}
 
-	void undo(const Move& move) {
-		// 不採用なら同じ区間を再反転し、保存していた距離を復元する。
-		reverse(tour.begin() + move.left, tour.begin() + move.right + 1);
-		length = move.previous_length;
+	// 不採用になった変更を取り消し、解とスコアを適用直前の状態に戻す。
+	void undo(const Move &move) {
+		(void)move;
 	}
 };
 
-bool input() {
-	int n;
-	if(!(cin >> n) || n < 1) return false;
-	points.resize(n);
-	for(auto& [x, y] : points) {
-		if(!(cin >> x >> y)) return false;
-	}
-	return true;
+// 問題の入力を読み込み、初期解の作成や探索で使うデータを用意する。
+void input() {
 }
 
+// 制約を満たす初期解を作り、そのスコアを設定する。
 State make_initial_state() {
-	// まず入力順で全都市を回り、最後の都市から始点に戻る。
-	const int n = static_cast<int>(points.size());
-	State state;
-	state.tour.resize(n);
-	iota(state.tour.begin(), state.tour.end(), 0);
-	for(int i = 0; i < n; ++i) {
-		state.length += distance_between(state.tour[i], state.tour[(i + 1) % n]);
-	}
-	return state;
+	return State{};
 }
 
-void output(const State& best) {
-	// 出力時に実際の巡回距離を再計算し、差分更新で蓄積した丸め誤差を除く。
-	double length = 0;
-	const auto& tour = best.tour;
-	for(size_t i = 0; i < tour.size(); ++i) {
-		length += distance_between(tour[i], tour[(i + 1) % tour.size()]);
-	}
-	cout << fixed << setprecision(10) << length << '\n';
-	for(int city : tour) cout << city + 1 << ' ';
-	cout << tour.front() + 1 << '\n';
+// 探索で見つかった最良解を、問題が指定する形式で出力する。
+void output(const State &best) {
+	(void)best;
 }
 
 void solve(double start_time) {
 	State initial = make_initial_state();
-	koma::SAConfig config;
-	config.maximize = false;      // 巡回距離を最小化する。
-	config.time_limit_ms = 1900.0; // start_time からの制限時間（入力・初期解の作成も含む）。
-	config.start_temperature = 100.0; // 序盤の温度。距離の増分と同じ単位なので、座標のスケールに合わせて調整する。
-	config.end_temperature = 0.1;     // 終盤の温度。低いほど悪化する変更を採用しにくい。
-	config.iterations = -1;       // -1 なら時間制限、0 以上なら指定した試行回数で終了。
-	config.update_interval = 256; // 時刻の確認と温度の更新を何試行ごとに行うか。
-	if(points.size() < 4) {
-		// 3 都市以下では、巡回路を反転しても距離は変わらない。
-		output(initial);
-		return;
-	}
-	auto result = koma::simulated_annealing(initial, start_time, config);
-	// 探索中に見つけた最良の解を出力する。
+	SAConfig config;
+	config.maximize = true;			  // スコアを最小化する問題では false。
+	config.time_limit_ms = 1900.0;	  // 計測開始からの制限時間。入力と初期解の作成を含む。
+	config.start_temperature = 100.0; // スコアの典型的な悪化量に合わせて調整する。
+	config.end_temperature = 0.1;	  // 終盤は温度を下げ、悪化する変更を採用しにくくする。
+	config.iterations = -1;			  // -1 は時間制限。0 以上は固定の試行回数。
+	config.update_interval = 256;	  // 時刻の確認と温度の更新を何試行ごとに行うか。
+	auto result = simulated_annealing(initial, start_time, config);
 	output(result.best);
 }
-}
+} // namespace koma
 
 int main() {
 	cin.tie(nullptr);
 	ios::sync_with_stdio(false);
 	double start_time = now();
-	if(!input()) return 0;
+	input();
 	solve(start_time);
 	return 0;
 }
