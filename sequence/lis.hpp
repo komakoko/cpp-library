@@ -261,7 +261,14 @@ template <class R>
 			 std::strict_weak_order<std::less<>, std::ranges::range_reference_t<const R>,
 									std::ranges::range_reference_t<const R>>
 std::vector<long long> lis_indices(const R &a, bool strict = true) {
-	return lis(a, strict).restore_indices();
+	std::vector<long long> prev(std::ranges::size(a), -1);
+	auto tails = detail::lis_tails(a, strict, &prev);
+	std::vector<long long> result;
+	result.reserve(tails.size());
+	if(tails.empty()) return result;
+	for(long long i = tails.back(); i != -1; i = prev[i]) result.push_back(i);
+	std::reverse(result.begin(), result.end());
+	return result;
 }
 
 } // namespace koma
