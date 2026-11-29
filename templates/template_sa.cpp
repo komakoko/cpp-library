@@ -1,8 +1,10 @@
+// https://github.com/komakoko/cpp-library
+// https://github.com/komakoko/cpp-snippets
 // clang-format off
 #include <bits/stdc++.h>
 #include <koma/common.hpp>
 #include <koma/heuristic/time.hpp>
-#include <koma/heuristic/random.hpp>
+#include <koma/utility/rand_fast.hpp>
 #include <koma/heuristic/simulated_annealing.hpp>
 // #include <atcoder/all>
 using namespace std; // using namespace atcoder; using mint = modint998244353;
@@ -39,8 +41,8 @@ struct State {
 		if(n < 4) return nullopt;
 
 		// 始点を固定し、残りの位置から異なる2点を選ぶ。
-		int left = 1 + fast_rand_ll() % (n - 1);
-		int right = 1 + fast_rand_ll() % (n - 2);
+		int left = fastrand(1, n);
+		int right = fastrand(1, n - 1);
 		if(right >= left) ++right;
 		if(left > right) swap(left, right);
 		// 始点以外をすべて反転すると同じ巡回路を逆向きにたどるだけ。

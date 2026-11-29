@@ -1,8 +1,9 @@
+// https://github.com/komakoko/cpp-library
+// https://github.com/komakoko/cpp-snippets
 // clang-format off
 #include <bits/stdc++.h>
 #include <koma/common.hpp>
 #include <koma/heuristic/time.hpp>
-#include <koma/heuristic/random.hpp>
 #include <koma/heuristic/beam_search.hpp>
 // #include <atcoder/all>
 using namespace std; // using namespace atcoder; using mint = modint998244353;

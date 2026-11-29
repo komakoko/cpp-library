@@ -1,5 +1,5 @@
 #pragma once
-#include "random.hpp"
+#include "../utility/rand_fast.hpp"
 #include "time.hpp"
 #include <bits/stdc++.h>
 
@@ -143,7 +143,7 @@ SAResult<State> simulated_annealing(State initial, double start_time, const SACo
 
 		const double score_diff = static_cast<double>(static_cast<long double>(current.score()) - static_cast<long double>(previous_score));
 		const double diff = config.maximize ? score_diff : -score_diff;
-		if(diff >= 0.0 || koma::fast_rand_double() < exp(diff / temperature)) {
+		if(diff >= 0.0 || std::uniform_real_distribution<double>{}(koma::fastrand) < exp(diff / temperature)) {
 			++result.accepted;
 			if(config.maximize ? current.score() > result.best.score() : current.score() < result.best.score()) result.best = current;
 		} else {

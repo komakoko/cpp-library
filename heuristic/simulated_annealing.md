@@ -73,6 +73,7 @@ auto result = koma::simulated_annealing(initial, start_time, config);
 ```cpp
 #include <bits/stdc++.h>
 #include <koma/heuristic/simulated_annealing.hpp>
+#include <koma/utility/rand_fast.hpp>
 
 namespace koma {
 struct Move {
@@ -90,8 +91,8 @@ struct State {
     std::optional<Move> propose_move() const {
         int n = tour.size();
         // 都市0の位置は固定する。
-        int l = 1 + fast_rand_ll() % (n - 1);
-        int r = 1 + fast_rand_ll() % (n - 1);
+        int l = fastrand(1, n);
+        int r = fastrand(1, n);
         if(l == r) return std::nullopt;
         if(l > r) std::swap(l, r);
         return Move{l, r};
