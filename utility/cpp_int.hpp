@@ -5,6 +5,6 @@
 namespace koma {
 
 /** 任意精度の符号付き整数。boost::multiprecision::cpp_int と同じ操作・入出力を使える。 */
-using llll = boost::multiprecision::cpp_int;
+using cpp_int = boost::multiprecision::cpp_int;
 
 }
