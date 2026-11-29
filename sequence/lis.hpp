@@ -165,6 +165,19 @@ LisResult monotone_subsequence_result(const R &a, bool strict, bool decreasing) 
 	return result;
 }
 
+/** 増加または減少の条件で、最長部分列の添字を前向きの走査だけで求める。 */
+template <class R>
+std::vector<long long> monotone_subsequence_indices(const R &a, bool strict, bool decreasing) {
+	std::vector<long long> prev(std::ranges::size(a), -1);
+	auto tails = lis_tails(a, strict, &prev, nullptr, false, decreasing);
+	std::vector<long long> result;
+	result.reserve(tails.size());
+	if(tails.empty()) return result;
+	for(long long i = tails.back(); i != -1; i = prev[i]) result.push_back(i);
+	std::reverse(result.begin(), result.end());
+	return result;
+}
+
 } // namespace detail
 
 /**
@@ -261,14 +274,7 @@ template <class R>
 			 std::strict_weak_order<std::less<>, std::ranges::range_reference_t<const R>,
 									std::ranges::range_reference_t<const R>>
 std::vector<long long> lis_indices(const R &a, bool strict = true) {
-	std::vector<long long> prev(std::ranges::size(a), -1);
-	auto tails = detail::lis_tails(a, strict, &prev);
-	std::vector<long long> result;
-	result.reserve(tails.size());
-	if(tails.empty()) return result;
-	for(long long i = tails.back(); i != -1; i = prev[i]) result.push_back(i);
-	std::reverse(result.begin(), result.end());
-	return result;
+	return detail::monotone_subsequence_indices(a, strict, false);
 }
 
 } // namespace koma
