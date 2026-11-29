@@ -34,11 +34,13 @@ inline SieveResult sieve_eratosthenes(long long n) {
 	result.is_prime.assign(n + 1, true);
 	result.is_prime[0] = false;
 	if(n >= 1) result.is_prime[1] = false;
-	for(long long i = 2; i <= n; ++i) {
+	if(n >= 2) result.primes.push_back(2);
+	for(long long i = 4; i <= n; i += 2) result.is_prime[i] = false;
+	for(long long i = 3; i <= n; i += 2) {
 		if(!result.is_prime[i]) continue;
 		result.primes.push_back(i);
 		if(i <= n / i) {
-			for(long long j = i * i; j <= n; j += i) result.is_prime[j] = false;
+			for(long long j = i * i; j <= n; j += 2 * i) result.is_prime[j] = false;
 		}
 	}
 	return result;
