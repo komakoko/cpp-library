@@ -4,6 +4,35 @@
 namespace koma {
 
 /**
+組合せ nCk を法で割らずに計算する。
+
+引数:
+`n`, `k`: 元の個数と選ぶ個数。
+
+返り値:
+`long long` 型の nCk。n < 0、k < 0、k > n の場合は0。
+結果が `long long` の上限を超える場合は `LLONG_MAX` を返す。
+
+計算量:
+有効な入力に対して O(min(k, n-k) + 1)。
+
+使用例:
+```cpp
+auto x = koma::comb_ll(5, 2); // 10
+```
+*/
+inline constexpr long long comb_ll(long long n, long long k) {
+	if(n < 0 || k < 0 || k > n) return 0;
+	k = std::min(k, n - k);
+	__int128 result = 1;
+	for(long long i = 1; i <= k; ++i) {
+		result = result * (n - k + i) / i;
+		if(result > LLONG_MAX) return LLONG_MAX;
+	}
+	return static_cast<long long>(result);
+}
+
+/**
 階乗と逆階乗を必要な範囲まで自動で拡張し、組合せ nCk と順列 nPk を求める。
 `Mint` は `mod()` と `inv()` を持つ modint 型。法は素数、n は法未満で使用する。
 使用中に法を変更した場合は、新しいオブジェクトを作る。
