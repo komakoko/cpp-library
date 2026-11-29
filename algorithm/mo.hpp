@@ -49,11 +49,11 @@ class Mo {
 		long long width = std::max(1LL, static_cast<long long>(n_ / std::sqrt(static_cast<long double>(q))));
 		std::vector<long long> order(q);
 		std::iota(order.begin(), order.end(), 0LL);
+		std::vector<long long> block(q);
+		for(long long i = 0; i < q; ++i) block[i] = queries_[i].first / width;
 		std::sort(order.begin(), order.end(), [&](long long a, long long b) {
-			auto [la, ra] = queries_[a];
-			auto [lb, rb] = queries_[b];
-			if(la / width != lb / width) return la / width < lb / width;
-			return (la / width & 1) ? ra > rb : ra < rb;
+			if(block[a] != block[b]) return block[a] < block[b];
+			return (block[a] & 1) ? queries_[a].second > queries_[b].second : queries_[a].second < queries_[b].second;
 		});
 		long long l = 0, r = 0;
 		for(auto id : order) {
