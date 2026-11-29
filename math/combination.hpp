@@ -89,7 +89,9 @@ inline constexpr long long fact_ll(long long n) {
 - `fact(n)`：階乗 n!。0! は1。
 - `ifact(n)`：階乗 n! の逆元。
 
-各関数は計算済みなら O(1)。最大値を m から n に伸ばすとき O(n-m + log mod)。メモリ O(n)。
+各関数は計算済みなら O(1)。表の拡張時は追加する要素数 d に対して O(d + log mod)。
+表の要素数は必要に応じて倍増させる（法未満の範囲まで）。最大要求値 N に対してメモリ O(N+1)、要素数は最大約 2(N+1)。
+N まで順に呼ぶ場合の合計は O(N + log(N+1) log mod)。
 `comb` と `perm` は n < 0、k < 0、k > n の場合に0を返す。`fact` と `ifact` は 0 <= n < mod が必要。
 
 使用例:
@@ -111,6 +113,7 @@ class Comb {
 	void extend(int n) {
 		int old = static_cast<int>(factorial_.size());
 		if(old <= n) {
+			n = static_cast<int>(std::min<long long>(modulus_, std::max(n + 1LL, 2LL * old))) - 1;
 			factorial_.resize(n + 1);
 			inverse_factorial_.resize(n + 1);
 			for(int i = old; i <= n; ++i) factorial_[i] = factorial_[i - 1] * i;
