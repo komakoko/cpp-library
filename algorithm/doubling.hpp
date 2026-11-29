@@ -16,7 +16,7 @@ namespace koma {
 - `jump(v, k)`: 頂点 v から k 回遷移した頂点を返す。途中で遷移先がなくなれば -1。
 
 `max_k` は0以上、`long long` の最大値まで。問い合わせは 0 <= k <= max_k。
-段数 L = max(1, max_k のビット数) として、構築 O(NL)、メモリ O(NL)、問い合わせ O(L)。
+段数 L = max(1, max_k のビット数) として、構築 O(NL)、メモリ O(NL)、問い合わせ O(popcount(k) + 1)。
 
 使用例:
 ```cpp
@@ -109,7 +109,7 @@ class Doubling {
 	k=0 なら v をそのまま返す。構築済みのオブジェクトで使用する。
 
 	計算量:
-	L = max(1, max_k のビット数) として O(L)。
+	k の立っているビット数を B として O(B + 1)。
 
 	使用例:
 	```cpp
@@ -121,8 +121,9 @@ class Doubling {
 		assert(built_);
 		assert(0 <= k && k <= max_k_);
 		assert(-1 <= v && v < n_);
-		for(long long j = 0; k != 0 && v != -1; ++j, k >>= 1) {
-			if(k & 1) v = up_[j][v];
+		while(k != 0 && v != -1) {
+			v = up_[std::countr_zero(static_cast<unsigned long long>(k))][v];
+			k &= k - 1;
 		}
 		return v;
 	}
