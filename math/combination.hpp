@@ -14,7 +14,7 @@ namespace koma {
 結果が `long long` の上限を超える場合は `LLONG_MAX` を返す。
 
 計算量:
-有効な入力に対して O(min(k, n-k) + 1)。
+O(min(k, n-k, 33) + 1)。min(k, n-k) >= 34 なら上限超過が確定するため O(1)。
 
 使用例:
 ```cpp
@@ -24,10 +24,19 @@ auto x = koma::comb_ll(5, 2); // 10
 inline constexpr long long comb_ll(long long n, long long k) {
 	if(n < 0 || k < 0 || k > n) return 0;
 	k = std::min(k, n - k);
-	__int128 result = 1;
-	for(long long i = 1; i <= k; ++i) {
-		result = result * (n - k + i) / i;
-		if(result > LLONG_MAX) return LLONG_MAX;
+	if(k == 0) return 1;
+	if(k == 1) return n;
+	if(k >= 34) return LLONG_MAX;
+	unsigned long long result = n - k + 1;
+	for(long long i = 2; i <= k; ++i) {
+		const auto product = static_cast<unsigned __int128>(result) * (n - k + i);
+		if(product <= ULLONG_MAX) {
+			result = static_cast<unsigned long long>(product) / static_cast<unsigned long long>(i);
+			if(result > LLONG_MAX) return LLONG_MAX;
+		} else {
+			if(product > static_cast<unsigned __int128>(LLONG_MAX) * i) return LLONG_MAX;
+			result = static_cast<unsigned long long>(product / i);
+		}
 	}
 	return static_cast<long long>(result);
 }
