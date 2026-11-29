@@ -3,10 +3,10 @@
 
 namespace koma {
 
-using lll = __int128_t;
-using ulll = __uint128_t;
+using i128 = __int128_t;
+using u128 = __uint128_t;
 
-inline std::ostream &operator<<(std::ostream &os, lll value) {
+inline std::ostream &operator<<(std::ostream &os, i128 value) {
 	bool negative = value < 0;
 	__uint128_t magnitude = static_cast<__uint128_t>(value);
 	if(negative) magnitude = -magnitude;
@@ -20,7 +20,7 @@ inline std::ostream &operator<<(std::ostream &os, lll value) {
 	return os << s;
 }
 
-inline std::istream &operator>>(std::istream &is, lll &value) {
+inline std::istream &operator>>(std::istream &is, i128 &value) {
 	std::istream::sentry sentry(is);
 	if(!sentry) return is;
 	auto *buf = is.rdbuf();
@@ -39,7 +39,7 @@ inline std::istream &operator>>(std::istream &is, lll &value) {
 		c = buf->snextc();
 	}
 	if(digits && !overflow) {
-		value = negative ? -static_cast<lll>(magnitude - (magnitude != 0)) - (magnitude != 0) : static_cast<lll>(magnitude);
+		value = negative ? -static_cast<i128>(magnitude - (magnitude != 0)) - (magnitude != 0) : static_cast<i128>(magnitude);
 	}
 	std::ios::iostate state = std::ios::goodbit;
 	if(traits::eq_int_type(c, traits::eof())) state |= std::ios::eofbit;
@@ -48,7 +48,7 @@ inline std::istream &operator>>(std::istream &is, lll &value) {
 	return is;
 }
 
-inline std::ostream &operator<<(std::ostream &os, ulll value) {
+inline std::ostream &operator<<(std::ostream &os, u128 value) {
 	std::string s;
 	do {
 		s.push_back('0' + value % 10);
@@ -58,7 +58,7 @@ inline std::ostream &operator<<(std::ostream &os, ulll value) {
 	return os << s;
 }
 
-inline std::istream &operator>>(std::istream &is, ulll &value) {
+inline std::istream &operator>>(std::istream &is, u128 &value) {
 	std::istream::sentry sentry(is);
 	if(!sentry) return is;
 	auto *buf = is.rdbuf();
@@ -66,7 +66,7 @@ inline std::istream &operator>>(std::istream &is, ulll &value) {
 	auto c = buf->sgetc();
 	bool negative = c == '-';
 	if(c == '-' || c == '+') c = buf->snextc();
-	ulll limit = ~ulll(0), magnitude = 0;
+	u128 limit = ~u128(0), magnitude = 0;
 	bool digits = false, overflow = false;
 	while(c >= '0' && c <= '9') {
 		digits = true;
