@@ -3,7 +3,7 @@ import subprocess
 import tempfile
 import unittest
 
-from bundle_cpp import bundle
+from library.koma.scripts.bundle_cpp import bundle
 
 
 class BundleTest(unittest.TestCase):

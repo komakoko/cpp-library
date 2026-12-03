@@ -3,7 +3,7 @@
 from pathlib import Path
 import re
 
-from cpp_tokens import mask_comments
+from library.koma.scripts.cpp_tokens import mask_comments
 
 _INCLUDE = re.compile(r'^\s*#\s*include\s*([<"])([^>"\n]+)[>"]')
 
