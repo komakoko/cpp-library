@@ -1,5 +1,6 @@
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -7,6 +8,19 @@ from library.koma.scripts.bundle_cpp import bundle
 
 
 class BundleTest(unittest.TestCase):
+    def test_bundle_copy_from_another_directory(self):
+        script = Path(__file__).resolve().with_name('bundle-copy')
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / 'main.cpp'
+            code = '#include <bits/stdc++.h>\nint main() {}\n'
+            source.write_text(code)
+            result = subprocess.run(
+                [sys.executable, '-E', str(script), str(source), '--stdout'],
+                cwd=root, capture_output=True, check=True,
+            )
+            self.assertEqual(result.stdout, code.encode())
+
     def test_library_below_main_and_include_order(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
