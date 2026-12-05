@@ -6,6 +6,9 @@ using ll = long long;
 using ull = unsigned long long;
 using ld = long double;
 using pll = std::pair<ll, ll>;
+/** std::vector<T, Allocator> を vec<T, Allocator> と書ける型の別名。使用例: `vec<int> a(10);` */
+template <class T, class Allocator = std::allocator<T>>
+using vec = std::vector<T, Allocator>;
 }
 
 #define sz(a) static_cast<::koma::ll>((a).size())
