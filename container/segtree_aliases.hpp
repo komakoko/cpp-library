@@ -1,5 +1,5 @@
 #pragma once
-#include <atcoder/segtree>
+#include "segtree.hpp"
 #include <bits/stdc++.h>
 
 namespace koma {
@@ -55,27 +55,27 @@ T segtree_and_identity() { return T(~T(0)); }
 }
 
 template <class T = long long>
-using max_segtree = atcoder::segtree<T, detail::segtree_max<T>, detail::segtree_max_identity<T>>;
+using max_segtree = SegTree<T, detail::segtree_max<T>, detail::segtree_max_identity<T>>;
 
 template <class T = long long>
-using min_segtree = atcoder::segtree<T, detail::segtree_min<T>, detail::segtree_min_identity<T>>;
+using min_segtree = SegTree<T, detail::segtree_min<T>, detail::segtree_min_identity<T>>;
 
 template <class T = long long>
-using sum_segtree = atcoder::segtree<T, detail::segtree_sum<T>, detail::segtree_sum_identity<T>>;
+using sum_segtree = SegTree<T, detail::segtree_sum<T>, detail::segtree_sum_identity<T>>;
 
 template <class T = long long>
-using gcd_segtree = atcoder::segtree<T, detail::segtree_gcd<T>, detail::segtree_sum_identity<T>>;
+using gcd_segtree = SegTree<T, detail::segtree_gcd<T>, detail::segtree_sum_identity<T>>;
 
 template <class T = long long>
-using prod_segtree = atcoder::segtree<T, detail::segtree_prod<T>, detail::segtree_prod_identity<T>>;
+using prod_segtree = SegTree<T, detail::segtree_prod<T>, detail::segtree_prod_identity<T>>;
 
 template <class T = long long>
-using xor_segtree = atcoder::segtree<T, detail::segtree_xor<T>, detail::segtree_sum_identity<T>>;
+using xor_segtree = SegTree<T, detail::segtree_xor<T>, detail::segtree_sum_identity<T>>;
 
 template <class T = long long>
-using or_segtree = atcoder::segtree<T, detail::segtree_or<T>, detail::segtree_sum_identity<T>>;
+using or_segtree = SegTree<T, detail::segtree_or<T>, detail::segtree_sum_identity<T>>;
 
 template <class T = long long>
-using and_segtree = atcoder::segtree<T, detail::segtree_and<T>, detail::segtree_and_identity<T>>;
+using and_segtree = SegTree<T, detail::segtree_and<T>, detail::segtree_and_identity<T>>;
 
 }
