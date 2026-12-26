@@ -1,6 +1,6 @@
 #pragma once
-#include <bits/stdc++.h>
 #include "../sequence/coordinate_compression.hpp"
+#include <bits/stdc++.h>
 
 namespace koma {
 
