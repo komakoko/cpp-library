@@ -7,3 +7,4 @@
 #include "interval_set.hpp"
 #include "ordered_map.hpp"
 #include "ordered_multi_set.hpp"
+#include "wavelet_matrix.hpp"
